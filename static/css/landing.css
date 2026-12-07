@@ -576,7 +576,7 @@ body {
 
 @media (max-width: 900px) {
   .company-deepdive-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -588,6 +588,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .panel-heading {
@@ -792,8 +795,40 @@ body {
 }
 
 @media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
   .landing-shell {
-    padding: 28px 24px;
+    padding: 24px 16px;
+    max-width: 100%;
+  }
+  .company-overview-section {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    margin: 40px 0 28px 0;
+    padding-top: 32px;
+  }
+  .deepdive-panel {
+    padding: 20px 16px;
+    overflow: hidden;
+  }
+  .dept-summary-list li {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dept-item-info {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+  .step-card {
+    gap: 12px;
+    padding: 12px;
+  }
+  .step-card > div {
+    min-width: 0;
+    flex: 1;
   }
   .landing-header {
     flex-direction: row;

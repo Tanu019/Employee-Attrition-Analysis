@@ -304,10 +304,26 @@ class AttritionApp {
 
           if (window.lucide) window.lucide.createIcons();
           setTimeout(() => {
+            this.resizeVisiblePlots();
             window.dispatchEvent(new Event('resize'));
           }, 60);
         });
       });
+    });
+  }
+
+  resizeVisiblePlots() {
+    if (!window.Plotly) return;
+    document.querySelectorAll('.js-plotly-plot').forEach(el => {
+      if (el.offsetParent !== null) {
+        try {
+          const parentWidth = el.parentElement ? el.parentElement.clientWidth : 0;
+          if (parentWidth > 0) {
+            window.Plotly.relayout(el, { autosize: true, width: parentWidth });
+          }
+          window.Plotly.Plots.resize(el);
+        } catch (_) {}
+      }
     });
   }
 
@@ -350,6 +366,7 @@ class AttritionApp {
 
     if (window.lucide) window.lucide.createIcons();
     setTimeout(() => {
+      this.resizeVisiblePlots();
       window.dispatchEvent(new Event('resize'));
     }, 60);
   }
@@ -518,6 +535,7 @@ class AttritionApp {
     if (window.lucide) {
       window.lucide.createIcons();
     }
+    setTimeout(() => this.resizeVisiblePlots(), 80);
 
     // Scroll main view container to top smoothly
     const mainEl = document.querySelector('.app-main');
@@ -1437,23 +1455,27 @@ class AttritionApp {
 
     // 3. Role Breakdown
     if (data.role_breakdown && document.getElementById('chart-role-attrition')) {
+      const isMobile = window.innerWidth <= 768;
       const sorted = [...data.role_breakdown].sort((a, b) => a.Attrition_Rate_Pct - b.Attrition_Rate_Pct).slice(-8);
-      const roles = sorted.map(d => d.JobRole);
+      const roles = sorted.map(d => (isMobile && d.JobRole.length > 18) ? d.JobRole.slice(0, 17) + '…' : d.JobRole);
       const rates = sorted.map(d => d.Attrition_Rate_Pct);
       const roleData = [{
         x: rates,
         y: roles,
+        customdata: sorted.map(d => d.JobRole),
+        hovertemplate: '%{customdata}: %{x}%<extra></extra>',
         type: 'bar',
         orientation: 'h',
         marker: { color: THEME.crimson },
         text: rates.map(r => `${r}%`),
         textposition: 'auto',
-        textfont: { family: THEME.fontFamily, size: 11, color: THEME.textPrimary }
+        textfont: { family: THEME.fontFamily, size: isMobile ? 10 : 11, color: THEME.textPrimary }
       }];
       const roleLayout = {
         ...defaultLayout,
-        margin: { l: 150, r: 25, t: 20, b: 40 },
-        xaxis: { title: 'Attrition Rate (%)', gridcolor: THEME.borderCard }
+        margin: isMobile ? { l: 118, r: 16, t: 16, b: 36 } : { l: 150, r: 25, t: 20, b: 40 },
+        xaxis: { title: 'Attrition Rate (%)', gridcolor: THEME.borderCard },
+        yaxis: { tickfont: { size: isMobile ? 10 : 11 } }
       };
       Plotly.react('chart-role-attrition', roleData, roleLayout, { responsive: true, displayModeBar: false });
     }
@@ -2261,20 +2283,24 @@ class AttritionApp {
         line: { dash: 'dash', color: THEME.borderCard, width: 1.5 }
       });
 
+      const isMobile = window.innerWidth <= 768;
       const layout = {
         paper_bgcolor: 'transparent',
         plot_bgcolor: 'transparent',
-        font: { color: THEME.textSecondary, family: THEME.fontFamily, size: 11 },
-        margin: { l: 45, r: 20, t: 20, b: 40 },
-        xaxis: { title: 'False Positive Rate (1 - Specificity)', gridcolor: THEME.borderCard },
-        yaxis: { title: 'True Positive Rate (Recall)', gridcolor: THEME.borderCard },
-        legend: { x: 0.55, y: 0.15, bgcolor: THEME.bgCard, bordercolor: THEME.borderCard, borderwidth: 1 }
+        font: { color: THEME.textSecondary, family: THEME.fontFamily, size: isMobile ? 10 : 11 },
+        margin: isMobile ? { l: 42, r: 12, t: 16, b: 84 } : { l: 45, r: 20, t: 20, b: 40 },
+        xaxis: { title: isMobile ? 'FPR (1 - Specificity)' : 'False Positive Rate (1 - Specificity)', gridcolor: THEME.borderCard },
+        yaxis: { title: isMobile ? 'TPR (Recall)' : 'True Positive Rate (Recall)', gridcolor: THEME.borderCard },
+        legend: isMobile
+          ? { orientation: 'h', x: 0, y: -0.28, bgcolor: 'transparent', font: { size: 10 } }
+          : { x: 0.55, y: 0.15, bgcolor: THEME.bgCard, bordercolor: THEME.borderCard, borderwidth: 1 }
       };
       Plotly.react('chart-roc-curve', traces, layout, { responsive: true, displayModeBar: false });
     }
 
     // PR Curve
     if (document.getElementById('chart-pr-curve')) {
+      const isMobile = window.innerWidth <= 768;
       const traces = [];
       const colors = {
         'Random Forest': THEME.copper,
@@ -2295,11 +2321,13 @@ class AttritionApp {
       const layout = {
         paper_bgcolor: 'transparent',
         plot_bgcolor: 'transparent',
-        font: { color: THEME.textSecondary, family: THEME.fontFamily, size: 11 },
-        margin: { l: 45, r: 20, t: 20, b: 40 },
+        font: { color: THEME.textSecondary, family: THEME.fontFamily, size: isMobile ? 10 : 11 },
+        margin: isMobile ? { l: 42, r: 12, t: 16, b: 78 } : { l: 45, r: 20, t: 20, b: 40 },
         xaxis: { title: 'Recall', gridcolor: THEME.borderCard },
         yaxis: { title: 'Precision', gridcolor: THEME.borderCard },
-        legend: { x: 0.55, y: 0.85, bgcolor: THEME.bgCard, bordercolor: THEME.borderCard, borderwidth: 1 }
+        legend: isMobile
+          ? { orientation: 'h', x: 0, y: -0.28, bgcolor: 'transparent', font: { size: 10 } }
+          : { x: 0.55, y: 0.85, bgcolor: THEME.bgCard, bordercolor: THEME.borderCard, borderwidth: 1 }
       };
       Plotly.react('chart-pr-curve', traces, layout, { responsive: true, displayModeBar: false });
     }
@@ -2574,25 +2602,31 @@ class AttritionApp {
         'Burnout Score': 'Burnout Risk Index',
         'Burnoutscore': 'Burnout Risk Index'
       };
+      const isMobile = window.innerWidth <= 768;
       const topFeats = [...data.permutation_importance].reverse();
-      const names = topFeats.map(f => friendlyFeatureMap[f.Feature] || f.Feature);
+      const rawNames = topFeats.map(f => friendlyFeatureMap[f.Feature] || f.Feature);
+      const names = rawNames.map(n => (isMobile && n.length > 18) ? n.slice(0, 17) + '…' : n);
       const imps = topFeats.map(f => f.Importance_Mean);
 
       const pData = [{
         x: imps,
         y: names,
+        customdata: rawNames,
+        hovertemplate: '%{customdata}: %{x:.4f}<extra></extra>',
         type: 'bar',
         orientation: 'h',
         marker: { color: THEME.copper },
-        text: imps.map(v => v.toFixed(4)),
-        textposition: 'auto'
+        text: imps.map(v => v.toFixed(isMobile ? 3 : 4)),
+        textposition: 'auto',
+        textfont: { size: isMobile ? 10 : 11 }
       }];
       const pLayout = {
         paper_bgcolor: 'transparent',
         plot_bgcolor: 'transparent',
-        font: { color: THEME.textSecondary, family: THEME.fontFamily, size: 12 },
-        margin: { l: 180, r: 25, t: 20, b: 40 },
-        xaxis: { title: 'Mean Drop in Test ROC-AUC', gridcolor: THEME.borderCard }
+        font: { color: THEME.textSecondary, family: THEME.fontFamily, size: isMobile ? 10 : 12 },
+        margin: isMobile ? { l: 120, r: 16, t: 16, b: 42 } : { l: 180, r: 25, t: 20, b: 40 },
+        xaxis: { title: isMobile ? 'Drop in ROC-AUC' : 'Mean Drop in Test ROC-AUC', gridcolor: THEME.borderCard, tickangle: 0 },
+        yaxis: { tickfont: { size: isMobile ? 10 : 11 } }
       };
       Plotly.react('chart-permutation-importance', pData, pLayout, { responsive: true, displayModeBar: false });
     }
