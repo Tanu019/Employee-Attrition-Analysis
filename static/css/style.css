@@ -1140,6 +1140,12 @@ body {
   display: block;
 }
 
+#mod-overview.view-section.active {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -5501,8 +5507,26 @@ select option {
   .form-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
+  .overview-quick-filters {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  .quick-filter-item {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .overview-select-pill {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    font-size: 0.78rem !important;
+  }
   .toolbar-row,
-  .overview-quick-filters,
   .overview-actions-wrap,
   .overview-alert-chips {
     flex-wrap: wrap !important;

@@ -176,7 +176,8 @@ class AttritionApp {
   initDynamicGreeting() {
     const el = document.getElementById('overview-greeting-text');
     if (!el) return;
-    el.textContent = 'Welcome to Attrition Lens | SnackRush Operations';
+    const text = 'Welcome to Attrition Lens | SnackRush Operations';
+    if (el.textContent !== text) el.textContent = text;
   }
 
   // Global keyboard shortcuts & modal backdrop handlers
