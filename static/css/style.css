@@ -5406,8 +5406,50 @@ select option {
   color: var(--text-muted);
 }
 
+/* Global Flexbox/Grid Overflow Containment (Desktop & Mobile) */
+.app-layout,
+.app-main,
+.page-container,
+.view-section,
+.tab-pane,
+.overview-chart-card,
+.overview-table-card,
+.overview-toolbar-strip,
+.executive-takeaways-ribbon,
+.overview-insight-panel,
+.card,
+.chart-card,
+.kpi-card,
+.simCard {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.overview-table-responsive,
+.table-responsive,
+.table-container {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.brand-org-name {
+  white-space: normal;
+  line-height: 1.2;
+}
+
 /* Final Mobile Responsive Overrides (highest cascade priority) */
 @media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
+  }
+  .page-container {
+    padding: 62px 12px 84px 12px !important;
+  }
   .app-sidebar {
     position: fixed !important;
     top: 0 !important;
@@ -5436,6 +5478,13 @@ select option {
   .sidebar-footer {
     display: block !important;
   }
+  .copilot-fab-wrapper {
+    z-index: 240 !important;
+  }
+  body:has(.app-sidebar.open) .copilot-fab-wrapper {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
   .dropdown-popover {
     min-width: 0 !important;
     width: 100% !important;
@@ -5447,10 +5496,24 @@ select option {
   .charts-grid,
   .overview-charts-row,
   .overview-kpi-grid,
+  .takeaways-grid,
   .whatif-simulator-body,
   .form-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
+  .toolbar-row,
+  .overview-quick-filters,
+  .overview-actions-wrap,
+  .overview-alert-chips {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+  }
+  .overview-chart-card,
+  .overview-table-card,
+  .overview-toolbar-strip,
+  .executive-takeaways-ribbon,
+  .overview-insight-panel,
+  .card,
   .chart-card,
   .kpi-card,
   .simCard,

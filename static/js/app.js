@@ -696,9 +696,10 @@ class AttritionApp {
         const data = await res.json();
         this.cachedData.overview = data;
         this.allDictRecords = data.data_dictionary || [];
+        this.filterOptions = data.filter_options || {};
         this.renderDataDictionary(this.allDictRecords);
         this.renderQualityChecks(data.quality_report || []);
-        this.populateFilterDropdowns(data.filter_options);
+        this.populateFilterDropdowns(this.filterOptions);
 
         // Populate Attrition Lens Data Quality & Freshness Indicator
         if (document.getElementById('lens-active-dataset-name') && data.dataset_name) {
@@ -782,6 +783,37 @@ class AttritionApp {
       ovRoleSelect.innerHTML = filterOptions.roles
         .map(r => `<option value="${r}">${r === 'All' ? 'All Roles' : r}</option>`)
         .join('');
+    }
+
+    // Populate Employee Directory Selects
+    const expDeptSelect = document.getElementById('explorer-dept');
+    const expRoleSelect = document.getElementById('explorer-role');
+    if (expDeptSelect && filterOptions.departments) {
+      expDeptSelect.innerHTML = filterOptions.departments
+        .map(d => `<option value="${d}">${d === 'All' ? 'All Departments' : d}</option>`)
+        .join('');
+    }
+    if (expRoleSelect && filterOptions.roles) {
+      expRoleSelect.innerHTML = filterOptions.roles
+        .map(r => `<option value="${r}">${r === 'All' ? 'All Job Roles' : r}</option>`)
+        .join('');
+    }
+
+    // Sync Predict Attrition & Retention Action Plan Department Selects with live dataset departments
+    const liveDepts = (filterOptions.departments || []).filter(d => d && d !== 'All');
+    if (liveDepts.length > 0) {
+      const pDept = document.getElementById('p-dept');
+      if (pDept) {
+        const prev = pDept.value;
+        pDept.innerHTML = liveDepts.map(d => `<option value="${d}">${d}</option>`).join('');
+        if (liveDepts.includes(prev)) pDept.value = prev;
+      }
+      const actionDept = document.getElementById('action-dept');
+      if (actionDept) {
+        const prev = actionDept.value;
+        actionDept.innerHTML = ['All Departments', ...liveDepts].map(d => `<option value="${d}">${d}</option>`).join('');
+        if (['All Departments', ...liveDepts].includes(prev)) actionDept.value = prev;
+      }
     }
   }
 
@@ -1567,7 +1599,7 @@ class AttritionApp {
     // 5. Salary Band Breakdown
     if (data.salary_breakdown && document.getElementById('chart-salary-attrition')) {
       const bands = data.salary_breakdown.map(d => d.SalaryBand);
-      const rates = data.salary_breakdown.map(d => d.AttritionRate);
+      const rates = data.salary_breakdown.map(d => d.Attrition_Rate_Pct ?? d.AttritionRate ?? 0);
       const maxSalaryRate = Math.max(...rates);
       const isLight = (THEME.bgCard === '#FFFFFF');
       const salaryData = [{
@@ -1597,8 +1629,8 @@ class AttritionApp {
 
     // 6. Job Satisfaction Breakdown
     if (data.satisfaction_breakdown && document.getElementById('chart-satisfaction-attrition')) {
-      const sats = data.satisfaction_breakdown.map(d => `Rating ${d.Satisfaction}`);
-      const rates = data.satisfaction_breakdown.map(d => d.AttritionRate);
+      const sats = data.satisfaction_breakdown.map(d => `Rating ${d.Rating ?? d.Satisfaction ?? ''}`);
+      const rates = data.satisfaction_breakdown.map(d => d.Attrition_Rate_Pct ?? d.AttritionRate ?? 0);
       const satData = [{
         x: sats,
         y: rates,
@@ -2191,6 +2223,10 @@ class AttritionApp {
         document.getElementById('calc-res-closing').textContent = Math.round(out.closing_headcount).toLocaleString();
         document.getElementById('calc-res-avg').textContent = out.average_headcount.toLocaleString();
         document.getElementById('calc-res-exits').textContent = out.employees_left.toLocaleString();
+        const formulaEl = document.getElementById('calc-res-formula');
+        if (formulaEl) {
+          formulaEl.textContent = `(${out.employees_left.toLocaleString()} / ${out.average_headcount.toLocaleString()}) × 100 = ${out.attrition_rate_pct}%`;
+        }
       }
     } catch (e) {
       console.error('Calculator execution error:', e);

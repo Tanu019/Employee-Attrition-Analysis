@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&display=optional" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&display=optional"></noscript>
-  <link rel="stylesheet" href="/static/css/style.css?v=20261210b">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261210e">
   <style>
     /* Scoped High-Priority Sidebar System Footer & Compact Theme Switcher Styles */
     .sidebar-footer {
@@ -157,7 +157,7 @@
       </a>
 
       <div class="nav-section-title">INTELLIGENCE</div>
-      <a class="nav-item nav-item-copilot" role="button" tabindex="0" onclick="app.toggleCopilotDrawer()" title="Ask SnackRush AI Copilot">
+      <a class="nav-item nav-item-copilot" role="button" tabindex="0" onclick="event.stopPropagation(); app.closeSidebar(); app.openCopilotDrawer()" title="Ask SnackRush AI Copilot">
         <i data-lucide="bot" class="nav-icon" style="color:var(--accent-lime);"></i>
         <span class="nav-label">AI Copilot</span>
         <span class="nav-badge-pill">NLP</span>
@@ -171,7 +171,7 @@
           <span class="sidebar-system-label">SnackRush System</span>
         </div>
         <div class="sidebar-footer-actions-group">
-          <button type="button" class="theme-icon-toggle-btn" onclick="app.toggleCopilotDrawer()" aria-label="Open SnackRush AI Copilot" title="AI Retention Copilot (NLP)">
+          <button type="button" class="theme-icon-toggle-btn" onclick="event.stopPropagation(); app.closeSidebar(); app.openCopilotDrawer()" aria-label="Open SnackRush AI Copilot" title="AI Retention Copilot (NLP)">
             <i data-lucide="bot"></i>
           </button>
           <button type="button" class="theme-icon-toggle-btn" id="theme-icon-toggle" onclick="app.toggleTheme()" aria-label="Toggle theme mode" title="Switch Theme (Dark / Light)">
@@ -198,7 +198,7 @@
       <span id="header-live-date">Live</span>
       <span id="cmd-bar-btn"></span>
       <span>SnackRush Enterprise</span>
-      <span id="kpi-stayers">2,050</span>
+      <span id="kpi-stayers-fallback">2,050</span>
       <div class="sidebar-status-card">
         <span id="sidebar-workspace-title">Workspace Active</span>
         <span id="sidebar-record-count">2,500 Records</span>
@@ -2193,13 +2193,14 @@
                   <tr>
                     <th>Field Name</th>
                     <th>Data Type</th>
-                    <th>Definition</th>
-                    <th>Statistical Range / Values</th>
-                    <th>Governance Classification</th>
+                    <th>Non-Null Count</th>
+                    <th>Unique Values</th>
+                    <th>Sample Values</th>
+                    <th>Analytical Category</th>
                   </tr>
                 </thead>
                 <tbody id="data-dict-body">
-                  <tr><td colspan="5" style="text-align:center;">Loading schema dictionary...</td></tr>
+                  <tr><td colspan="6" style="text-align:center;">Loading schema dictionary...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -2435,7 +2436,7 @@
                       </tr>
                       <tr>
                         <td><strong>Formula Applied</strong></td>
-                        <td><code>(450 / 2,275.0) × 100 = 19.78%</code></td>
+                        <td><code id="calc-res-formula">(450 / 2,275.0) × 100 = 19.78%</code></td>
                       </tr>
                     </tbody>
                   </table>
@@ -2681,6 +2682,6 @@
 <div id="toast-container" class="toast-container"></div>
 
 <!-- Main Application Controller Script -->
-<script src="/static/js/app.js?v=20261210b" defer></script>
+<script src="/static/js/app.js?v=20261210e" defer></script>
 </body>
 </html>
