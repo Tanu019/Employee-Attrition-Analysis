@@ -3,8 +3,6 @@
    Midnight Graphite & Electric Lime Theme Stylesheet
    =================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap');
-
 :root {
   --bg-deep: #111315;
   --bg-surface: #202428;

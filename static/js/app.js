@@ -105,6 +105,28 @@ class AttritionApp {
     this.searchTimeout = null;
     this.privacyMode = 'public'; // 'public' | 'hr_admin'
     this.loadedViews = new Set(['mod-overview']);
+    this._plotlyPromise = null;
+  }
+
+  ensurePlotly() {
+    if (window.Plotly) return Promise.resolve(window.Plotly);
+    if (this._plotlyPromise) return this._plotlyPromise;
+    this._plotlyPromise = new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-plotly-loader="true"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.Plotly));
+        existing.addEventListener('error', reject);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+      script.async = true;
+      script.setAttribute('data-plotly-loader', 'true');
+      script.onload = () => resolve(window.Plotly);
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+    return this._plotlyPromise;
   }
 
   async init() {
@@ -123,11 +145,15 @@ class AttritionApp {
     }
 
     try {
-      // Fast path: load only the active Overview screen resources immediately
-      await this.loadInitialData();
-      await this.loadDynamicInsights();
-      await this.applyDashboardFilters();
-      this.loadOverviewDepartmentMatrix();
+      // Fast path: load Overview API data in parallel before Plotly blocks main thread
+      await Promise.allSettled([
+        this.loadInitialData(),
+        this.loadDynamicInsights(),
+        this.applyDashboardFilters(),
+        this.loadOverviewDepartmentMatrix()
+      ]);
+      // Start loading Plotly asynchronously once initial view data is rendered
+      this.ensurePlotly();
     } catch (err) {
       console.error("Initialization error:", err);
     }
@@ -1353,6 +1379,10 @@ class AttritionApp {
   }
 
   renderDashboardCharts(data) {
+    if (!window.Plotly) {
+      this.ensurePlotly().then(() => this.renderDashboardCharts(data));
+      return;
+    }
     const defaultLayout = {
       paper_bgcolor: 'transparent',
       plot_bgcolor: 'transparent',
@@ -2070,6 +2100,10 @@ class AttritionApp {
   }
 
   renderDeepDiveCharts(data) {
+    if (!window.Plotly) {
+      this.ensurePlotly().then(() => this.renderDeepDiveCharts(data));
+      return;
+    }
     if (data.correlations && document.getElementById('chart-correlation-bars')) {
       const topCorrs = data.correlations.slice(0, 10);
       const vars = topCorrs.map(c => c.Feature);
@@ -2254,6 +2288,10 @@ class AttritionApp {
 
   renderModelCurves(curves) {
     if (!curves) return;
+    if (!window.Plotly) {
+      this.ensurePlotly().then(() => this.renderModelCurves(curves));
+      return;
+    }
 
     // ROC Curve
     if (document.getElementById('chart-roc-curve')) {
@@ -2572,6 +2610,10 @@ class AttritionApp {
   }
 
   renderExplainabilityChart(data) {
+    if (!window.Plotly) {
+      this.ensurePlotly().then(() => this.renderExplainabilityChart(data));
+      return;
+    }
     if (data.permutation_importance && document.getElementById('chart-permutation-importance')) {
       const friendlyFeatureMap = {
         'Over Time': 'Overtime Burden',

@@ -197,6 +197,18 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
+@app.middleware("http")
+async def add_static_cache_headers(request, call_next):
+    """Set Cache-Control headers on versioned static assets for faster repeat loads."""
+    response = await call_next(request)
+    if request.url.path.startswith("/static/") and "Cache-Control" not in response.headers:
+        if "v=" in request.url.query:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "public, max-age=3600"
+    return response
+
+
 
 # -------------------------------------------------------------
 # REST API ENDPOINTS
