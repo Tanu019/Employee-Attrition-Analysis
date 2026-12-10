@@ -119,7 +119,7 @@ class AttritionApp {
         return;
       }
       const script = document.createElement('script');
-      script.src = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+      script.src = 'https://cdn.plot.ly/plotly-basic-2.35.2.min.js';
       script.async = true;
       script.setAttribute('data-plotly-loader', 'true');
       script.onload = () => resolve(window.Plotly);
@@ -145,15 +145,13 @@ class AttritionApp {
     }
 
     try {
-      // Fast path: load Overview API data in parallel before Plotly blocks main thread
+      // Fast path: load Overview API data in parallel before Plotly touches main thread
       await Promise.allSettled([
         this.loadInitialData(),
         this.loadDynamicInsights(),
         this.applyDashboardFilters(),
         this.loadOverviewDepartmentMatrix()
       ]);
-      // Start loading Plotly asynchronously once initial view data is rendered
-      this.ensurePlotly();
     } catch (err) {
       console.error("Initialization error:", err);
     }
@@ -1380,7 +1378,32 @@ class AttritionApp {
 
   renderDashboardCharts(data) {
     if (!window.Plotly) {
-      this.ensurePlotly().then(() => this.renderDashboardCharts(data));
+      const targetEl = document.getElementById('chart-overall-dist') || document.getElementById('chart-dept-attrition');
+      if (targetEl && 'IntersectionObserver' in window && !this._chartObserverStarted) {
+        this._chartObserverStarted = true;
+        this._pendingDashboardChartData = data;
+        const loadAndRender = () => {
+          this.ensurePlotly().then(() => {
+            if (this._pendingDashboardChartData) {
+              this.renderDashboardCharts(this._pendingDashboardChartData);
+            }
+          });
+        };
+        const observer = new IntersectionObserver((entries) => {
+          if (entries.some(e => e.isIntersecting)) {
+            observer.disconnect();
+            loadAndRender();
+          }
+        }, { rootMargin: '200px' });
+        observer.observe(targetEl);
+        setTimeout(() => {
+          observer.disconnect();
+          loadAndRender();
+        }, 3500);
+      } else {
+        this._pendingDashboardChartData = data;
+        this.ensurePlotly().then(() => this.renderDashboardCharts(this._pendingDashboardChartData || data));
+      }
       return;
     }
     const defaultLayout = {
